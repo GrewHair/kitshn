@@ -27,8 +27,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LocalDining
 import androidx.compose.material.icons.rounded.MoreVert
@@ -36,24 +34,23 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stars
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.FloatingToolbarDefaults.floatingToolbarVerticalNestedScroll
+import androidx.compose.material3.FloatingToolbarDefaults.standardFloatingToolbarColors
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MediumFloatingActionButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -118,7 +115,6 @@ import de.kitshn.ui.component.model.ingredient.IngredientsList
 import de.kitshn.ui.component.model.recipe.RecipeInfoBlob
 import de.kitshn.ui.component.model.recipe.RecipePropertiesCard
 import de.kitshn.ui.component.model.recipe.activity.RecipeActivityPreviewCard
-import de.kitshn.ui.component.model.recipe.button.RecipeFavoriteButton
 import de.kitshn.ui.component.model.recipe.step.RecipeStepCard
 import de.kitshn.ui.component.model.servings.ServingsSelector
 import de.kitshn.ui.dialog.LaunchTimerInfoBottomSheet
@@ -405,6 +401,8 @@ fun ViewRecipeDetails(
 
     val useShareWrapperDialogState = rememberUseShareWrapperDialogState(vm = p.vm)
 
+    val toggleFavoriteRequestState = rememberTandoorRequestState()
+
     val shareRequestState = rememberTandoorRequestState()
     fun share() = coroutineScope.launch {
         useShareWrapperDialogState.open { useShareWrapper ->
@@ -477,7 +475,6 @@ fun ViewRecipeDetails(
     }
 
     val scrollState = rememberScrollState()
-    var expandedToolbar by remember { mutableStateOf(true) }
 
     Scaffold(
         topBar = {
@@ -504,24 +501,13 @@ fun ViewRecipeDetails(
                         maxLines = 1
                     )
                 },
-                scrollBehavior = scrollBehavior,
-                windowInsets = when(isDialog) {
-                    true -> WindowInsets()
-                    else -> TopAppBarDefaults.windowInsets
-                }
-            )
-        },
-        floatingActionButton = {
-            HorizontalFloatingToolbar(
-                modifier = if(offsetFab) {
-                    Modifier.offset(y = -(80.dp))
-                } else {
-                    Modifier
-                },
-                expanded = expandedToolbar,
-                content = {
+                actions = {
+                    val buttonColors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
+
                     if(shareToken != null) {
-                        IconButton(
+                        FilledIconButton(
                             onClick = {
                                 val url = "${recipe!!.client!!.credentials.instanceUrl}${
                                     Uri.Builder()
@@ -532,48 +518,41 @@ fun ViewRecipeDetails(
 
                                 p.vm.navigateTo("main", "home")
                                 p.vm.uiState.importRecipeUrl.set(url)
-                            }
+                            },
+                            colors = buttonColors
                         ) {
                             Icon(Icons.Rounded.SaveAlt, stringResource(Res.string.action_import))
                         }
                     } else {
-                        RecipeFavoriteButton(
-                            recipeOverview = recipeOverview,
-                            favorites = p.vm.favorites
-                        )
-
-                        IconButton(
-                            onClick = { recipe?.let { recipeEditDialogState.open(it) } }
-                        ) {
-                            Icon(Icons.Rounded.Edit, stringResource(Res.string.action_edit))
-                        }
-
-                        IconButton(
-                            onClick = { recipe?.let { recipeDeleteDialogState.open(it) } }
-                        ) {
-                            Icon(Icons.Rounded.Delete, stringResource(Res.string.action_delete))
-                        }
-
-                        IconButton(
-                            onClick = { share() }
-                        ) {
-                            Icon(Icons.Rounded.Share, stringResource(Res.string.action_share))
-                        }
-
+                        // all actions live in this menu (instead of a floating toolbar) so that
+                        // nothing pops up below the thumb while scrolling
                         var isMenuExpanded by rememberSaveable { mutableStateOf(false) }
 
                         Box {
-                            IconButton(
+                            FilledIconButton(
                                 onClick = { isMenuExpanded = true },
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer
-                                )
+                                colors = buttonColors
                             ) {
                                 Icon(Icons.Rounded.MoreVert, stringResource(Res.string.action_more))
                             }
 
                             RecipeDetailsDropdown(
                                 expanded = isMenuExpanded,
+                                isFavorite = p.vm.favorites.isFavorite(recipeOverview),
+                                onToggleFavorite = {
+                                    coroutineScope.launch {
+                                        toggleFavoriteRequestState.wrapRequest {
+                                            p.vm.favorites.toggleFavorite(recipeOverview)
+                                        }
+
+                                        hapticFeedback.handleTandoorRequestState(
+                                            toggleFavoriteRequestState
+                                        )
+                                    }
+                                },
+                                onEdit = { recipe?.let { recipeEditDialogState.open(it) } },
+                                onShare = { share() },
+                                onDelete = { recipe?.let { recipeDeleteDialogState.open(it) } },
                                 onManageRecipeBooks = {
                                     manageRecipeInRecipeBooksDialogState.open(
                                         recipeId
@@ -619,20 +598,34 @@ fun ViewRecipeDetails(
                         }
                     }
                 },
-                floatingActionButton = {
-                    FloatingToolbarDefaults.StandardFloatingActionButton(
-                        onClick = {
-                            p.vm.navHostController?.navigate("recipe/${recipeOverview.id}/cook/${servingsValue}")
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                        }
-                    ) {
-                        Icon(
-                            Icons.Rounded.LocalDining,
-                            stringResource(Res.string.action_start_cooking)
-                        )
-                    }
+                scrollBehavior = scrollBehavior,
+                windowInsets = when(isDialog) {
+                    true -> WindowInsets()
+                    else -> TopAppBarDefaults.windowInsets
                 }
             )
+        },
+        floatingActionButton = {
+            MediumFloatingActionButton(
+                modifier = if(offsetFab) {
+                    Modifier.offset(y = -(80.dp))
+                } else {
+                    Modifier
+                },
+                shape = FloatingActionButtonDefaults.shape,
+                containerColor = standardFloatingToolbarColors().fabContainerColor,
+                contentColor = standardFloatingToolbarColors().fabContentColor,
+                elevation = FloatingActionButtonDefaults.elevation(FloatingToolbarDefaults.ContainerCollapsedElevationWithFab),
+                onClick = {
+                    p.vm.navHostController?.navigate("recipe/${recipeOverview.id}/cook/${servingsValue}")
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                }
+            ) {
+                Icon(
+                    Icons.Rounded.LocalDining,
+                    stringResource(Res.string.action_start_cooking)
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = when(isDialog) {
@@ -645,11 +638,6 @@ fun ViewRecipeDetails(
         Column(
             Modifier
                 .nestedScroll(scrollBehavior.nestedScrollConnection)
-                .floatingToolbarVerticalNestedScroll(
-                    expanded = expandedToolbar,
-                    onExpand = { expandedToolbar = true },
-                    onCollapse = { expandedToolbar = false }
-                )
                 .padding(
                     bottom = pv.calculateBottomPadding()
                 )
