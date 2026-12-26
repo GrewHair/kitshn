@@ -1,3 +1,11 @@
+> **This is a personal fork** of [kitshn-app/kitshn](https://github.com/kitshn-app/kitshn), with one change:
+> on the recipe screen, the floating toolbar that kept opening while scrolling is gone. Its actions are in
+> the ⋮ menu at the top right. The app installs next to the original, as "kitshn fork", and sends no crash
+> reports. Please don't report problems with it to the original project.
+>
+> Android app: see [Releases](https://github.com/GrewHair/kitshn/releases). New release: raise `forkRevision`
+> in `androidApp/build.gradle.kts`, then `./gradlew :androidApp:assembleRelease` with the fork's signing key.
+
 ![kitshn (for Tandoor)](/images/title_light.png#gh-light-mode-only)
 ![kitshn (for Tandoor)](/images/title_dark.png#gh-dark-mode-only)
 ---
