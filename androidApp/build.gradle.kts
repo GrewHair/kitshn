@@ -28,8 +28,10 @@ android {
 
         applicationId = kitshnAndroidPackageName
 
-        versionName = kitshnVersionName
-        versionCode = kitshnVersionCode
+        // raise forkRevision for every release of this fork, or phones refuse the update
+        val forkRevision = 1
+        versionName = "$kitshnVersionName-fork$forkRevision"
+        versionCode = kitshnVersionCode * 100 + forkRevision
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
