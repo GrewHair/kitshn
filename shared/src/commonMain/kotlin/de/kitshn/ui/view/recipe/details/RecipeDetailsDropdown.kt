@@ -11,6 +11,8 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Reorder
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -26,9 +28,11 @@ import kitshn.shared.generated.resources.action_add_to_meal_plan
 import kitshn.shared.generated.resources.action_add_to_shopping
 import kitshn.shared.generated.resources.action_delete
 import kitshn.shared.generated.resources.action_edit
+import kitshn.shared.generated.resources.action_hide_step_ingredients
 import kitshn.shared.generated.resources.action_manage_recipe_books
 import kitshn.shared.generated.resources.action_remove_from_favorites
 import kitshn.shared.generated.resources.action_share
+import kitshn.shared.generated.resources.action_show_step_ingredients
 import kitshn.shared.generated.resources.common_allocate_ingredients
 import org.jetbrains.compose.resources.stringResource
 
@@ -36,6 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 fun RecipeDetailsDropdown(
     expanded: Boolean,
     isFavorite: Boolean,
+    hideStepIngredients: Boolean?,
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
     onShare: () -> Unit,
@@ -44,6 +49,7 @@ fun RecipeDetailsDropdown(
     onAddToMealPlan: () -> Unit,
     onAddToShopping: () -> Unit,
     onAllocateIngredients: () -> Unit,
+    onToggleStepIngredients: () -> Unit,
     onDismiss: () -> Unit
 ) {
     DropdownMenu(
@@ -55,6 +61,7 @@ fun RecipeDetailsDropdown(
     ) {
         RecipeDetailsDropdownContent(
             isFavorite = isFavorite,
+            hideStepIngredients = hideStepIngredients,
             onToggleFavorite = onToggleFavorite,
             onEdit = onEdit,
             onShare = onShare,
@@ -63,6 +70,7 @@ fun RecipeDetailsDropdown(
             onAddToMealPlan = onAddToMealPlan,
             onAddToShopping = onAddToShopping,
             onAllocateIngredients = onAllocateIngredients,
+            onToggleStepIngredients = onToggleStepIngredients,
             onDismiss = onDismiss
         )
     }
@@ -71,6 +79,7 @@ fun RecipeDetailsDropdown(
 @Composable
 fun RecipeDetailsDropdownContent(
     isFavorite: Boolean,
+    hideStepIngredients: Boolean?,
     onToggleFavorite: () -> Unit,
     onEdit: () -> Unit,
     onShare: () -> Unit,
@@ -79,6 +88,7 @@ fun RecipeDetailsDropdownContent(
     onAddToMealPlan: () -> Unit,
     onAddToShopping: () -> Unit,
     onAllocateIngredients: () -> Unit,
+    onToggleStepIngredients: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val favoriteLabel = stringResource(
@@ -180,6 +190,29 @@ fun RecipeDetailsDropdownContent(
             onAllocateIngredients()
         }
     )
+
+    // null: the recipe has no list outside of its steps
+    if(hideStepIngredients != null) {
+        val stepIngredientsLabel = stringResource(
+            if(hideStepIngredients) Res.string.action_show_step_ingredients else Res.string.action_hide_step_ingredients
+        )
+
+        DropdownMenuItem(
+            leadingIcon = {
+                Icon(
+                    if(hideStepIngredients) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                    stepIngredientsLabel
+                )
+            },
+            text = {
+                Text(stepIngredientsLabel)
+            },
+            onClick = {
+                onDismiss()
+                onToggleStepIngredients()
+            }
+        )
+    }
 
     HorizontalDivider()
 

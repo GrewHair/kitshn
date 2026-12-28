@@ -115,6 +115,8 @@
     <string name="common_add_to_shopping_list">Add to shopping list</string>
     <string name="common_advanced_settings">Advanced settings</string>
     <string name="common_ai_provider">AI Provider</string>
+    <string name="action_hide_step_ingredients">Hide ingredients in steps</string>
+    <string name="action_show_step_ingredients">Show ingredients in steps</string>
     <string name="common_allocate_ingredients">Allocate ingredients</string>
     <string name="common_amount">Amount</string>
     <string name="common_api_token">API token</string>

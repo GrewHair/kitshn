@@ -36,6 +36,8 @@ const val KEY_SETTINGS_BEHAVIOR_USE_SHARE_WRAPPER_HINT_SHOWN =
     "behavior_use_share_wrapper_hint_shown_str"
 const val KEY_SETTINGS_BEHAVIOR_HIDE_INGREDIENT_ALLOCATION_ACTION_CHIPS =
     "behavior_hide_ingredient_allocation_action_chips"
+const val KEY_SETTINGS_BEHAVIOR_HIDE_STEP_INGREDIENTS =
+    "behavior_hide_step_ingredients"
 const val KEY_SETTINGS_BEHAVIOR_ENABLE_MEAL_PLAN_PROMOTION =
     "behavior_enable_meal_plan_promotion"
 const val KEY_SETTINGS_BEHAVIOR_PROMOTE_TOMORROWS_MEAL_PLAN =
@@ -213,6 +215,12 @@ class SettingsRepo : FavoritesRecipeBookIdStore {
 
     fun setHideIngredientAllocationActionChips(hide: Boolean) =
         obs.putBoolean(KEY_SETTINGS_BEHAVIOR_HIDE_INGREDIENT_ALLOCATION_ACTION_CHIPS, hide)
+
+    val getHideStepIngredients: Flow<Boolean> =
+        obs.getBooleanFlow(KEY_SETTINGS_BEHAVIOR_HIDE_STEP_INGREDIENTS, false)
+
+    fun setHideStepIngredients(hide: Boolean) =
+        obs.putBoolean(KEY_SETTINGS_BEHAVIOR_HIDE_STEP_INGREDIENTS, hide)
 
     val getEnableMealPlanPromotion: Flow<Boolean> =
         obs.getBooleanFlow(KEY_SETTINGS_BEHAVIOR_ENABLE_MEAL_PLAN_PROMOTION, true)

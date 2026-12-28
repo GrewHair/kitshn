@@ -114,6 +114,8 @@
     <string name="bugsnag_dialog_message">kitshn для iOS зависит от улучшения отчетности о сбоях. Приложение использует библиотеку/платформу Bugsnag для этого. Вы согласны на автоматическую загрузку данных о сбоях и ошибках?\n\nЭтот выбор можно изменить в Настройках/Поведение.</string>
     <string name="bugsnag_dialog_title">Разрешить отчетность о сбоях?</string>
     <string name="common_add_to_shopping_list">Добавить в список покупок</string>
+    <string name="action_hide_step_ingredients">Скрыть ингредиенты в шагах</string>
+    <string name="action_show_step_ingredients">Показать ингредиенты в шагах</string>
     <string name="common_allocate_ingredients">Распределить ингредиенты</string>
     <string name="common_api_token">API токен</string>
     <string name="common_contact">Контакт</string>

@@ -219,6 +219,8 @@ fun ViewRecipeDetails(
     // settings
     val hideIngredientAllocationActionChips =
         p.vm.settings.getHideIngredientAllocationActionChips.collectAsState(initial = false)
+    val hideStepIngredients =
+        p.vm.settings.getHideStepIngredients.collectAsState(initial = false)
     val ingredientsShowFractionalValues =
         p.vm.settings.getIngredientsShowFractionalValues.collectAsState(initial = true)
     val propertiesShowFractionalValues =
@@ -589,6 +591,10 @@ fun ViewRecipeDetails(
                                             it
                                         )
                                     }
+                                },
+                                hideStepIngredients = hideStepIngredients.value.takeIf { recipe?.steps?.size != 1 },
+                                onToggleStepIngredients = {
+                                    p.vm.settings.setHideStepIngredients(!hideStepIngredients.value)
                                 }
                             ) {
                                 isMenuExpanded = false
@@ -970,7 +976,9 @@ fun ViewRecipeDetails(
                         recipe = recipe,
                         step = step,
                         stepIndex = index,
-                        hideIngredients = step.ingredients.size == sortedIngredientsList.size,
+                        // the list above is left out for a single step, so it has to keep its own
+                        hideIngredients = sortedStepsList.size > 1 &&
+                                (hideStepIngredients.value || step.ingredients.size == sortedIngredientsList.size),
                         servingsFactor = servingsFactor,
                         enableTickingOff = true,
                         showFractionalValues = ingredientsShowFractionalValues.value,
