@@ -1,6 +1,7 @@
 package de.kitshn.actions
 
 import android.content.Intent
+import de.kitshn.ui.dialog.recipe.import.findRecipeJson
 import de.kitshn.KitshnViewModel
 import de.kitshn.actions.handlers.handleAppLink
 import de.kitshn.actions.handlers.handleShortcut
@@ -26,6 +27,14 @@ fun KitshnViewModel.handleIntent(intent: Intent) {
     val text = (intent.getStringExtra(Intent.EXTRA_TEXT) ?: "")
 
     if(handleShortcut(intent)) return
+
+    // a recipe shared as JSON, by a chat assistant; it contains links, so it goes first
+    if(intent.action == Intent.ACTION_SEND && findRecipeJson(text) != null) {
+        navigateTo("main", "home")
+        uiState.importRecipeUrl.set(text)
+        return
+    }
+
     if(handleAppLink(intent)) return
 
     // handle recipe url sharing

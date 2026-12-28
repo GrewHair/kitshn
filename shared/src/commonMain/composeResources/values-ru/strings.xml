@@ -171,6 +171,9 @@
     <string name="onboarding_sign_in_error_instance_not_reachable_sso_hint">Вы можете попробовать » Войти с помощью веб-обозревателя «, если вы используете единую авторизацию (SSO).</string>
     <string name="permissions_camera_alert">Пожалуйста, разрешите kitshn доступ к вашей камере, чтобы использовать эту функцию.</string>
     <string name="recipe_import_divide_steps_description">Разделение шагов переносами строк</string>
+    <string name="recipe_creation_type_paste_label">Вставить рецепт</string>
+    <string name="recipe_creation_type_paste_description">Взять рецепт, скопированный из Gemini, или скопированную ссылку.</string>
+    <string name="error_no_recipe_in_clipboard">Рецепт ещё не скопирован.</string>
     <string name="recipe_creation_type_import_url_label">Импорт с веб-сайта</string>
     <string name="recipe_creation_type_import_url_description">Введите URL-адрес и импортируйте рецепт из Интернета</string>
     <string name="recipe_sorting_creation_date">Дата создания</string>

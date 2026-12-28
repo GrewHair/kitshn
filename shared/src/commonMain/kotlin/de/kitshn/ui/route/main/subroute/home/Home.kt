@@ -41,11 +41,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.dp
 import de.kitshn.Platforms
 import de.kitshn.TestTagRepository
 import de.kitshn.api.tandoor.route.TandoorRecipeQueryParametersSortOrder
 import de.kitshn.platformDetails
+import de.kitshn.api.tandoor.UserMessageException
+import de.kitshn.api.tandoor.rememberTandoorRequestState
 import de.kitshn.ui.component.AutoFetchingFundingBanner
 import de.kitshn.ui.component.model.SpaceSwitchIconButton
 import de.kitshn.ui.dialog.recipe.creationandedit.RecipeCreationAndEditDialog
@@ -56,6 +59,7 @@ import de.kitshn.ui.dialog.recipe.import.RecipeImportSocialMediaDialog
 import de.kitshn.ui.dialog.recipe.import.RecipeCreationType
 import de.kitshn.ui.dialog.recipe.import.RecipeCreationTypePicker
 import de.kitshn.ui.dialog.recipe.import.RecipeImportUrlDialog
+import de.kitshn.ui.dialog.recipe.import.findRecipeJson
 import de.kitshn.ui.dialog.recipe.import.rememberRecipeImportAIDialogState
 import de.kitshn.ui.dialog.recipe.import.rememberRecipeImportSocialMediaDialogState
 import de.kitshn.ui.dialog.recipe.import.rememberRecipeCreationTypePickerState
@@ -70,8 +74,10 @@ import kitshn.shared.generated.resources.Res
 import kitshn.shared.generated.resources.action_add_or_import_recipe
 import kitshn.shared.generated.resources.action_remove
 import kitshn.shared.generated.resources.common_sorting
+import kitshn.shared.generated.resources.error_no_recipe_in_clipboard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
@@ -269,11 +275,24 @@ fun RouteMainSubrouteHome(
         )
     }
 
+    @Suppress("DEPRECATION") // the new clipboard API has no text for common code
+    val clipboardManager = LocalClipboardManager.current
+    val pasteRequestState = rememberTandoorRequestState()
+
     RecipeCreationTypePicker(
         client = p.vm.tandoorClient!!,
         state = recipeCreationTypePickerState,
         onSelect = {
             when(it) {
+                RecipeCreationType.PASTE -> coroutineScope.launch {
+                    pasteRequestState.wrapRequest {
+                        val text = clipboardManager.getText()?.text.orEmpty().trim()
+                        if(findRecipeJson(text) == null && !text.startsWith("http"))
+                            throw UserMessageException(getString(Res.string.error_no_recipe_in_clipboard))
+
+                        recipeImportUrlDialogState.open(url = text, autoFetch = true)
+                    }
+                }
                 RecipeCreationType.MANUAL -> recipeCreationDialogState.open()
                 RecipeCreationType.URL -> recipeImportUrlDialogState.open()
                 RecipeCreationType.AI -> recipeImportAIDialogState.open()

@@ -143,7 +143,11 @@ fun RecipeImportAIDialog(
     val fetchRequestState = rememberTandoorRequestState(reportErrors = false) // shown inline
     fun fetch() = coroutineScope.launch {
         fetchRequestState.wrapRequest {
-            val response = client.aiImport.fetch(
+            // a finished recipe needs no AI
+            val recipeJson = findRecipeJson(state.additionalData.text)
+
+            val response = if(recipeJson != null) importRecipeJson(client, recipeJson)
+            else client.aiImport.fetch(
                 file = state.additionalData.file,
                 text = state.additionalData.text.ifBlank { null },
                 aiProviderId = aiProvider?.id ?: -1

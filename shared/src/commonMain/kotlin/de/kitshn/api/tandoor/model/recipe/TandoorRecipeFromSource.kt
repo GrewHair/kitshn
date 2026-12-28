@@ -25,6 +25,10 @@ class TandoorRecipeFromSource(
     @Transient
     var client: TandoorClient? = null
 
+    fun copy(recipe: TandoorRecipeFromSourceRecipeJson) =
+        TandoorRecipeFromSource(recipe, recipeId, images, error, msg, duplicates)
+            .also { it.client = client }
+
     suspend fun create(
         imageUrl: String,
         keywords: List<String> = recipe!!.keywords.map { it.name ?: "" },
@@ -137,6 +141,7 @@ data class TandoorRecipeFromSourceRecipeJson(
 
 @Serializable
 data class TandoorRecipeFromSourceStep(
+    val name: String = "",
     var instruction: String,
     val ingredients: List<TandoorRecipeFromSourceIngredient>,
     @SerialName("show_ingredients_table")

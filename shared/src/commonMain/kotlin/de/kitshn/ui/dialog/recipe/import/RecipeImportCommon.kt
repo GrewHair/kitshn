@@ -80,7 +80,8 @@ class RecipeImportCommonStateData {
     val selectedKeywords = mutableStateListOf<String>()
 
     var splitSteps by mutableStateOf(true)
-    var autoSortIngredients by mutableStateOf(true)
+    // off: it looks for the exact name, so other word forms land in the wrong step
+    var autoSortIngredients by mutableStateOf(false)
 
     fun populate() {
         availableImageUrls.clear()

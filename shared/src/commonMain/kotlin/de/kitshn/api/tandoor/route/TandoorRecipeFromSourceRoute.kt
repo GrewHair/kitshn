@@ -10,10 +10,15 @@ import kotlinx.serialization.json.decodeFromJsonElement
 
 class TandoorRecipeFromSourceRoute(client: TandoorClient) : TandoorBaseRoute(client) {
 
-    suspend fun fetch(url: String): TandoorRecipeFromSource {
+    suspend fun fetch(url: String) = fetch(url = url, data = "")
+
+    /** Imports a schema.org recipe given as JSON or HTML. */
+    suspend fun fetchData(data: String) = fetch(url = "", data = data)
+
+    private suspend fun fetch(url: String, data: String): TandoorRecipeFromSource {
         val data = buildJsonObject {
             put("url", JsonPrimitive(url))
-            put("data", JsonPrimitive(""))
+            put("data", JsonPrimitive(data))
         }
 
         val recipeFromSource = json.decodeFromJsonElement<TandoorRecipeFromSource>(

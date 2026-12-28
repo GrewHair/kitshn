@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Tag
@@ -48,6 +49,8 @@ import kitshn.shared.generated.resources.recipe_creation_type_import_url_descrip
 import kitshn.shared.generated.resources.recipe_creation_type_import_url_label
 import kitshn.shared.generated.resources.recipe_creation_type_manual_description
 import kitshn.shared.generated.resources.recipe_creation_type_manual_label
+import kitshn.shared.generated.resources.recipe_creation_type_paste_description
+import kitshn.shared.generated.resources.recipe_creation_type_paste_label
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -58,6 +61,12 @@ enum class RecipeCreationType(
     val position: SettingsListItemPosition,
     val requiresAI: Boolean = false
 ) {
+    PASTE(
+        icon = Icons.Rounded.ContentPaste,
+        label = Res.string.recipe_creation_type_paste_label,
+        description = Res.string.recipe_creation_type_paste_description,
+        position = SettingsListItemPosition.SINGULAR
+    ),
     MANUAL(
         icon = Icons.Rounded.Draw,
         label = Res.string.recipe_creation_type_manual_label,

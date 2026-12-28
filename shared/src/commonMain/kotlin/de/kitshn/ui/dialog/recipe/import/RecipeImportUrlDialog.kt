@@ -57,6 +57,7 @@ import kitshn.shared.generated.resources.action_import
 import kitshn.shared.generated.resources.common_recipe_url
 import kitshn.shared.generated.resources.error_recipe_could_not_be_loaded
 import kitshn.shared.generated.resources.recipe_creation_type_import_url_label
+import kitshn.shared.generated.resources.recipe_creation_type_paste_label
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -133,7 +134,8 @@ fun RecipeImportUrlDialog(
         val url = state.data.url.replaceFirst(BuildConfig.SHARE_WRAPPER_URL, "")
 
         // detect social media import domain and forward to RecipeImportSocialMediaDialog
-        val uri = Uri.parse(url)
+        val recipeJson = findRecipeJson(url)
+        val uri = Uri.parse(if(recipeJson == null) url else "")
         if(SOCIAL_MEDIA_IMPORT_DOMAINS.contains(uri.host)) {
             state.dismiss()
             onSocialMediaImport(url)
@@ -141,7 +143,8 @@ fun RecipeImportUrlDialog(
         }
 
         fetchRequestState.wrapRequest {
-            val response = client.recipeFromSource.fetch(url)
+            val response = if(recipeJson != null) importRecipeJson(client, recipeJson)
+            else client.recipeFromSource.fetch(url)
             if(response.recipe == null && response.recipeId != null) {
                 state.dismiss()
                 vm.viewRecipe(response.recipeId)
@@ -167,10 +170,18 @@ fun RecipeImportUrlDialog(
     }
 
     val recipeImportRequestState = rememberTandoorRequestState()
+    val isJson = remember(state.data.url) { findRecipeJson(state.data.url) != null }
 
     AdaptiveFullscreenDialog(
         onDismiss = { state.dismiss() },
-        title = { Text(text = stringResource(Res.string.recipe_creation_type_import_url_label)) },
+        title = {
+            Text(
+                text = stringResource(
+                    if(isJson) Res.string.recipe_creation_type_paste_label
+                    else Res.string.recipe_creation_type_import_url_label
+                )
+            )
+        },
         topAppBarActions = {
             if(state.data.recipeFromSource != null) FilledIconButton(
                 onClick = {
@@ -212,7 +223,8 @@ fun RecipeImportUrlDialog(
                 LazyColumn(
                     Modifier.nestedScroll(nsc)
                 ) {
-                    item {
+                    // pasted JSON is only shown if something is wrong with it
+                    if(!isJson || fetchRequestState.state == TandoorRequestStateState.ERROR) item {
                         Row(
                             Modifier
                                 .fillMaxWidth()
