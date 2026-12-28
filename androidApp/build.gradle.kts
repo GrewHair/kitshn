@@ -29,7 +29,7 @@ android {
         applicationId = kitshnAndroidPackageName
 
         // raise forkRevision for every release of this fork, or phones refuse the update
-        val forkRevision = 2
+        val forkRevision = 3
         versionName = "$kitshnVersionName-fork$forkRevision"
         versionCode = kitshnVersionCode * 100 + forkRevision
 

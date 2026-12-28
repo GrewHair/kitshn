@@ -4,7 +4,8 @@
 >   the ⋮ menu at the top right.
 > - A recipe as schema.org JSON, for example from a chat assistant, can be imported without AI: with
 >   **+ → Paste recipe**, or by sharing it to the app. Its steps may have lists of `ingredients` of their own.
-> - Ingredients that are all in one step are no longer shown twice.
+> - Ingredients that are all in one step are no longer shown twice, and the ⋮ menu can hide the lists in the
+>   steps altogether.
 >
 > The app installs next to the original, as "kitshn fork", and sends no crash reports. Please don't report
 > problems with it to the original project.
