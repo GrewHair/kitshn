@@ -1,7 +1,13 @@
-> **This is a personal fork** of [kitshn-app/kitshn](https://github.com/kitshn-app/kitshn), with one change:
-> on the recipe screen, the floating toolbar that kept opening while scrolling is gone. Its actions are in
-> the ⋮ menu at the top right. The app installs next to the original, as "kitshn fork", and sends no crash
-> reports. Please don't report problems with it to the original project.
+> **This is a personal fork** of [kitshn-app/kitshn](https://github.com/kitshn-app/kitshn). What is different:
+>
+> - On the recipe screen, the floating toolbar that kept opening while scrolling is gone. Its actions are in
+>   the ⋮ menu at the top right.
+> - A recipe as schema.org JSON, for example from a chat assistant, can be imported without AI: with
+>   **+ → Paste recipe**, or by sharing it to the app. Its steps may have lists of `ingredients` of their own.
+> - Ingredients that are all in one step are no longer shown twice.
+>
+> The app installs next to the original, as "kitshn fork", and sends no crash reports. Please don't report
+> problems with it to the original project.
 >
 > Android app: see [Releases](https://github.com/GrewHair/kitshn/releases). New release: raise `forkRevision`
 > in `androidApp/build.gradle.kts`, then `./gradlew :androidApp:assembleRelease` with the fork's signing key.
