@@ -373,8 +373,6 @@ fun ViewRecipeDetails(
 
                 sortedAndMergedIngredientsList.add(ingredient)
             }
-
-            sortedIngredientsList.addAll(it.ingredients)
         }
 
         val delay = 400 - (Clock.System.now().toEpochMilliseconds() - beginLoading)
